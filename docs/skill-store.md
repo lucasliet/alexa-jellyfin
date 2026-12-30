@@ -1,6 +1,6 @@
 # Alexa Skill Store (pt-BR)
 
-The development skill uses the public name **Jellyfin** and the invocation name **minha biblioteca**. It is an independent integration, not officially affiliated with Jellyfin or Amazon.
+The development skill uses the public name **Jellyfin** and the invocation name **minha coleção**. It is an independent integration, not officially affiliated with Jellyfin or Amazon.
 
 ## Configuration checklist
 
@@ -33,9 +33,9 @@ Integração independente, sem afiliação oficial com Jellyfin ou Amazon.
 
 ### Example phrases
 
-1. Alexa, abrir minha biblioteca
-2. Alexa, pedir à minha biblioteca para tocar meus favoritos
-3. Alexa, pedir à minha biblioteca para embaralhar a biblioteca
+1. Alexa, abrir minha coleção
+2. Alexa, pedir à minha coleção para tocar meus favoritos
+3. Alexa, pedir à minha coleção para embaralhar a biblioteca
 
 The second and third utterances match `PlayFavoritesIntent` and `PlayRandomIntent` in the interaction model. Test each on a linked real device before submitting for certification.
 
