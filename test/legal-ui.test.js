@@ -6,7 +6,10 @@ test('policy pages identify the skill and include contact and navigation', () =>
   for (const page of [privacyPage,termsPage]) {
     const html = page('support@example.net');
     assert.match(html, /<html lang="pt-BR">/);
-    assert.match(html, /Jellyfin para Alexa/);
+    assert.match(html, /<title>[^<]+ \| Lexafin<\/title>/);
+    assert.match(html, /<header>Lexafin · Integração independente<\/header>/);
+    assert.match(html, /Jellyfin/);
+    assert.doesNotMatch(html, /Jellyfin para Alexa/);
     assert.match(html, /support@example.net/);
     assert.match(html, /href="\/privacy"/);
     assert.match(html, /href="\/terms"/);

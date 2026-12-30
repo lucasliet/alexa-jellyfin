@@ -17,6 +17,15 @@ test('login renders labelled fields and both supported actions without external 
   assert.doesNotMatch(html, /<script|<link rel="stylesheet"|<img[^>]+src="https?:/);
 });
 
+test('Lexafin identifies the skill, not the server, throughout account linking', () => {
+  for (const html of [form(flow), form(flow, 'Falha'), quickPage(flow, '123456')]) {
+    assert.match(html, /<title>[^<]+ · Lexafin<\/title>/);
+    assert.match(html, /class="brand-name">Lexafin<\/div>/);
+    assert.match(html, /Jellyfin/);
+    assert.match(html, /Integração independente/);
+  }
+});
+
 test('user-controlled content is escaped; password is not restored', () => {
   const html = form({ id: 'test"><script>x</script>', csrf: 'x' }, '<script>x</script>', 'https://example.com/"');
   assert.match(html, /&lt;script&gt;x&lt;\/script&gt;/);

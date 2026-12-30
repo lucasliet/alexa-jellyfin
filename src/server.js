@@ -21,10 +21,10 @@ app.use(express.urlencoded({extended:false,limit:'16kb'}));
 const safeApp={get:(path,...handlers)=>app.get(path,...handlers.map(wrap)),post:(path,...handlers)=>app.post(path,...handlers.map(wrap))};function wrap(fn){return (req,res,next)=>Promise.resolve().then(()=>fn(req,res,next)).catch(next);}
 const limiter=rateLimit({windowMs:60000,limit:30,standardHeaders:true,legacyHeaders:false});installOAuth(safeApp,{pool,config,limiter});
 app.get('/health',wrap(async(_req,res)=>{await pool.query('SELECT 1');res.json({status:'ok'});}));
-app.get('/',(_req,res)=>res.type('text').send('Alexa Jellyfin Bridge — configure pelo aplicativo Alexa.'));
+app.get('/',(_req,res)=>res.type('text').send('Lexafin: configure a skill no aplicativo Alexa.'));
 const contact=required('PRIVACY_CONTACT');
 app.get('/privacy',(_req,res)=>res.type('html').send(privacyPage(contact)));
 app.get('/terms',(_req,res)=>res.type('html').send(termsPage(contact)));
 app.use((err,_req,res,_next)=>{console.error('HTTP operation failed:',err.name);if(!res.headersSent)res.status(500).type('text').send('Internal error');});
 const timer=setInterval(()=>{pool.query('DELETE FROM auth_flows WHERE expires_at<now(); DELETE FROM auth_codes WHERE expires_at<now(); DELETE FROM oauth_tokens WHERE refresh_expires_at<now(); DELETE FROM connections c WHERE NOT EXISTS (SELECT 1 FROM auth_codes a WHERE a.connection_id=c.id) AND NOT EXISTS (SELECT 1 FROM oauth_tokens t WHERE t.connection_id=c.id) AND c.created_at<now()-interval \'15 minutes\'').catch(()=>console.error('Auth cleanup failed'));},3600000);timer.unref();
-const server=app.listen(Number(process.env.PORT??3000),'0.0.0.0',()=>console.log('Alexa Jellyfin bridge ready'));process.on('SIGTERM',()=>{server.close(()=>pool.end());});
+const server=app.listen(Number(process.env.PORT??3000),'0.0.0.0',()=>console.log('Lexafin ready'));process.on('SIGTERM',()=>{server.close(()=>pool.end());});
