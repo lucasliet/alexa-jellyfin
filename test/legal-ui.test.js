@@ -14,9 +14,9 @@ test('policy pages identify the skill and include contact and navigation', () =>
   }
 });
 
-test('privacy discloses token sharing, renewal and unlinking', () => {
+test('privacy discloses scoped streaming, renewal and unlinking', () => {
   const html = privacyPage('support@example.net');
-  for (const disclosure of ['token de sessão', '90 dias', 'não recebe a gravação', 'Revogue também', 'LGPD']) assert.ok(html.includes(disclosure));
+  for (const disclosure of ['permanece exclusivamente no backend', 'duas horas', '90 dias', 'não recebe a gravação', 'Revogue também', 'LGPD']) assert.ok(html.includes(disclosure));
 });
 
 test('contact is escaped, not interpolated into markup', () => {

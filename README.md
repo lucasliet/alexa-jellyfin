@@ -1,10 +1,10 @@
 # Alexa Jellyfin Bridge v0.2.0
 
-Protótipo funcional de uma Custom Skill pública, em pt-BR, com Account Linking, múltiplos servidores Jellyfin e streaming direto. Não é uma Music Skill API nativa. Não há proxy de mídia, fila de reprodução no PostgreSQL ou FFmpeg próprio. A publicação depende da certificação da Amazon e de homologação real.
+Protótipo funcional de uma Custom Skill pública, em pt-BR, com Account Linking, múltiplos servidores Jellyfin e streaming por proxy autenticado. Não é uma Music Skill API nativa. Não há fila de reprodução no PostgreSQL, armazenamento de áudio ou FFmpeg próprio. A publicação depende da certificação da Amazon e de homologação real.
 
 ## Arquitetura
 
-Alexa → HTTPS `/alexa` → adaptador → API REST Jellyfin. O player Alexa recebe uma URL HTTPS de áudio diretamente do Jellyfin. PostgreSQL contém somente vínculos, tokens OAuth, códigos e transações temporárias de vinculação. Os tokens Jellyfin ficam criptografados com AES-256-GCM; tokens OAuth ficam armazenados por hash. O token AudioPlayer assinado por HMAC é vinculado à conta e dispositivo e contém a origem, faixa atual, seed e identificador de sessão.
+Alexa → HTTPS `/alexa` → adaptador → API REST Jellyfin. O player Alexa recebe uma URL HTTPS temporária do bridge, que transmite uma única faixa do Jellyfin sem expor o token da conta. PostgreSQL contém somente vínculos, tokens OAuth, códigos e transações temporárias de vinculação. Os tokens Jellyfin ficam criptografados com AES-256-GCM; tokens OAuth ficam armazenados por hash. O token AudioPlayer assinado por HMAC é vinculado à conta e dispositivo e contém a origem, faixa atual, seed e identificador de sessão.
 
 Shuffle: ordem lexicográfica por SHA256(seed:id), desempatada pelo próprio ID. A cada avanço, selecione o menor rank superior ao cursor. IDs únicos não se repetem em avanço contínuo, inclusive com alterações no conjunto de itens. Adições que caem antes do cursor podem ficar de fora; voltar e repetir faixa são ações intencionais. Não deduplica gravações iguais que tenham IDs diferentes. Cada consulta lê páginas de itens (500 por página, limite de 50 mil); em bibliotecas grandes pode ultrapassar a janela de resposta Alexa. Não há cache persistente.
 
@@ -77,7 +77,7 @@ Test → Development, aplicativo Alexa na mesma conta, Skills e Jogos → Suas s
 - pausar/retomar MP3 e FLAC transcodificado, pular, voltar e reiniciar faixa;
 - desvincular, relincar, token expirado, Quick Connect desabilitado, servidor offline;
 - rejeitar host privado, IPv6 local, DNS misto, redirect, conta administrativa e requisição Alexa inválida;
-- confirmar no Jellyfin que o áudio sai diretamente e que relatórios start/stop são registrados. Não há telemetria contínua de progresso nem capas neste MVP.
+- confirmar que a Alexa recebe apenas uma URL temporária do bridge, que o áudio é transmitido sem armazenamento e que relatórios start/stop são registrados. Não há telemetria contínua de progresso nem capas neste MVP.
 
 ## Publicação na Amazon
 
@@ -85,9 +85,9 @@ Prepare instância Jellyfin de demonstração isolada com músicas que você pod
 
 ## Segurança e limites
 
-O áudio sai direto do Jellyfin com `ApiKey` na URL porque AudioPlayer não oferece headers de autenticação arbitrários. A Amazon e intermediários do usuário podem receber o token de sessão, que não é limitado a uma faixa. Quick Connect não elimina esse risco. Use conta Jellyfin dedicada à música, e desative logging de query strings, request bodies e tokens no proxy e no Jellyfin. Revogue o dispositivo no Jellyfin em caso de desvinculação. Um plugin de URLs efêmeras seria alternativa futura, mas não faz parte da arquitetura acordada.
+O áudio é transmitido pelo bridge em `/audio/:ticket`, com uma credencial opaca e autenticada, limitada à faixa e ao vínculo, válida por duas horas. A Alexa não recebe o token Jellyfin. Cada nova requisição verifica a vigência do vínculo; a rotação da chave de playback invalida tickets existentes. Quem obtém a URL pode reproduzir a faixa durante sua validade, inclusive com Range, mas não consultar outras APIs ou faixas. Uma transferência já iniciada não é interrompida automaticamente por revogação. Não registre os paths sensíveis `/audio/`, query strings, request bodies ou tokens nos proxies; revogue também o dispositivo no Jellyfin em caso de desvinculação. O proxy não armazena nem transcodifica áudio, mas consome banda da VPS. Limites por processo: 64 streams simultâneos e 8 por vínculo; timeout de cabeçalho de 10 segundos, inatividade de 30 segundos e duração máxima de 4 horas.
 
-As consultas autenticadas usam `Authorization: MediaBrowser` com o token no mesmo cabeçalho; a reprodução direta usa `ApiKey`, compatível com Jellyfin 12 sem autorizações legadas. O backend valida assinatura/timestamp da Alexa pelo ASK SDK, Skill ID, PKCE S256, allowlist de redirects OAuth, CSRF, tokens aleatórios, expiração, rate limit por IP e validação/pinning de DNS para conexões HTTPS externas. Não segue redirects. Isso não substitui firewall de egress isolando as redes internas, revisão de segurança e testes de integração. OAuth é uma implementação estreita para uma única Alexa client registration, não um servidor OAuth/OIDC genérico; revisão independente antes da publicação. Não use a versão como produção pública antes dos testes. Eventos de reprodução podem chegar fora de ordem; `expectedPreviousToken` protege ENQUEUE, mas mutações concorrentes de playlists não são atomicamente coordenadas entre instâncias. O serviço não mantém fila, logo retomada após perda de contexto Alexa não é garantida. Multi-room e serviço padrão não suportados.
+As consultas e a transmissão autenticadas usam `Authorization: MediaBrowser` com o token exclusivamente no cabeçalho enviado ao Jellyfin, compatível com Jellyfin 12 sem autorizações legadas. O backend valida assinatura/timestamp da Alexa pelo ASK SDK, Skill ID, PKCE S256, allowlist de redirects OAuth, CSRF, tokens aleatórios, expiração, rate limit por IP e validação/pinning de DNS para conexões HTTPS externas. Não segue redirects. Isso não substitui firewall de egress isolando as redes internas, revisão de segurança e testes de integração. OAuth é uma implementação estreita para uma única Alexa client registration, não um servidor OAuth/OIDC genérico; revisão independente antes da publicação. Não use a versão como produção pública antes dos testes. Eventos de reprodução podem chegar fora de ordem; `expectedPreviousToken` protege ENQUEUE, mas mutações concorrentes de playlists não são atomicamente coordenadas entre instâncias. O serviço não mantém fila, logo retomada após perda de contexto Alexa não é garantida. Multi-room e serviço padrão não suportados.
 
 ## Estado de validação
 

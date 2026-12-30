@@ -35,13 +35,16 @@ test('login and Quick Connect still work without a prior token',async()=>{
   await jf.quickStart();
 });
 
-test('direct playback URL uses ApiKey instead of deprecated api_key',()=>{
-  const jf=new Jellyfin({server,deviceId,token});
-  const url=new URL(jf.stream('mock-track'));
-  assert.equal(url.origin,server);
-  assert.equal(url.pathname,'/Audio/mock-track/stream.mp3');
-  assert.equal(url.searchParams.get('ApiKey'),token);
-  assert.equal(url.searchParams.has('api_key'),false);
+test('upstream audio uses current Authorization header and no query credentials',async()=>{
+  let observed;
+  const jf=new Jellyfin({server,deviceId,token},undefined,async(base,path,options)=>{observed={base,path,options};return {};});
+  await jf.audio('mock-track',{range:'bytes=0-9'});
+  assert.equal(observed.base,server);
+  assert.equal(observed.path,'Audio/mock-track/stream.mp3');
+  assert.equal(observed.options.query.ApiKey,undefined);
+  assert.equal(observed.options.query.api_key,undefined);
+  assert.ok(observed.options.headers.Authorization.includes(`Token="${token}"`));
+  assert.equal(observed.options.headers.Range,'bytes=0-9');
 });
 
 test('safe diagnostics distinguish API errors, timeout, and unexpected exceptions',()=>{

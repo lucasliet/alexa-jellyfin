@@ -27,7 +27,7 @@ The original voice-integration icon uses Jellyfin’s published purple/cyan bran
 
 Ouça sua coleção musical do Jellyfin na Alexa. Peça suas músicas, artistas, álbuns, playlists e favoritos, embaralhe a biblioteca ou crie mixes.
 
-Para começar, vincule uma conta comum do seu servidor Jellyfin acessível por HTTPS. O Quick Connect permite autorizar o acesso sem informar a senha à integração. O áudio é reproduzido diretamente do seu servidor.
+Para começar, vincule uma conta comum do seu servidor Jellyfin acessível por HTTPS. O Quick Connect permite autorizar o acesso sem informar a senha à integração. O áudio é transmitido do seu servidor por uma conexão temporária, sem armazenar as músicas.
 
 Integração independente, sem afiliação oficial com Jellyfin ou Amazon.
 
@@ -37,7 +37,7 @@ Integração independente, sem afiliação oficial com Jellyfin ou Amazon.
 2. Alexa, pedir à minha biblioteca para tocar meus favoritos
 3. Alexa, pedir à minha biblioteca para embaralhar a biblioteca
 
-The second and third utterances match `PlayFavoritesIntent` and `PlayRandomIntent` in the interaction model. Test each on a linked real device before submitting for certification.
+The second and third utterances match `PlayFavoritesIntent` and `PlayRandomIntent` in the interaction model. Test each on a linked real device before submitting for certification. Update the Skill Preview description after deploying the secure audio proxy.
 
 ## Privacy and compliance
 

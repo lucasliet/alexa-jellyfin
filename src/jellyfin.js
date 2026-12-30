@@ -1,9 +1,10 @@
-import { jsonRequest,normalizeServer } from './net.js';
+import { jsonRequest,audioRequest,normalizeServer } from './net.js';
 import { unique } from './sequence.js';
 const id=x=>encodeURIComponent(x);
 export class Jellyfin {
- constructor({server,userId,token,deviceId},request=jsonRequest) {Object.assign(this,{server:normalizeServer(server),userId,token,deviceId,request});}
- api(path,options={}) { const auth=`MediaBrowser Client="Alexa Jellyfin Bridge", Device="Alexa", DeviceId="${encodeURIComponent(this.deviceId)}", Version="0.2.0"${this.token?`, Token="${encodeURIComponent(this.token)}"`:""}`; return this.request(this.server,path,{...options,headers:{Authorization:auth}}); }
+ constructor({server,userId,token,deviceId},request=jsonRequest,requestAudio=audioRequest) {Object.assign(this,{server:normalizeServer(server),userId,token,deviceId,request,requestAudio});}
+ authorization(){return `MediaBrowser Client="Alexa Jellyfin Bridge", Device="Alexa", DeviceId="${encodeURIComponent(this.deviceId)}", Version="0.2.0"${this.token?`, Token="${encodeURIComponent(this.token)}"`:''}`;}
+ api(path,options={}) {return this.request(this.server,path,{...options,headers:{Authorization:this.authorization()}});}
  async login(username,password){return this.api('Users/AuthenticateByName',{method:'POST',body:{Username:username,Pw:password}});}
  async quickStart(){return this.api('QuickConnect/Initiate',{method:'POST'});}
  async quickStatus(secret){return this.api('QuickConnect/Connect',{query:{secret}});}
@@ -18,6 +19,6 @@ export class Jellyfin {
  async append(playlistId,trackId){return this.api(`Playlists/${id(playlistId)}/Items`,{method:'POST',query:{ids:trackId,userId:this.userId}});}
  async move(playlistId,entryId,newIndex){return this.api(`Playlists/${id(playlistId)}/Items/${id(entryId)}/Move/${newIndex}`,{method:'POST'});}
  async mix(trackId){const result=await this.api(`Items/${id(trackId)}/InstantMix`,{query:{userId:this.userId,limit:100}});return unique(result?.Items??[]);}
- stream(trackId){const u=new URL(`Audio/${id(trackId)}/stream.mp3`,`${this.server}/`);u.search=new URLSearchParams({static:'false',audioCodec:'mp3',audioBitRate:'192000',audioChannels:'2',ApiKey:this.token});return u.href;}
+ audio(trackId,{method='GET',range,signal}={}){return this.requestAudio(this.server,`Audio/${id(trackId)}/stream.mp3`,{method,signal,query:{static:'false',audioCodec:'mp3',audioBitRate:'192000',audioChannels:'2'},headers:{Authorization:this.authorization(),...(range?{Range:range}:{})}});}
  report(kind,trackId,offset=0){const path=kind==='start'?'Sessions/Playing':kind==='stop'?'Sessions/Playing/Stopped':'Sessions/Playing/Progress';return this.api(path,{method:'POST',body:{ItemId:trackId,PositionTicks:Math.max(0,Math.round(offset))*10000,CanSeek:true,PlayMethod:'Transcode'}});}
 }

@@ -140,7 +140,7 @@ export function form(flow, notice = '', server = '') {
       <div class="field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password"></div>
       <button class="button" name="method" value="password"><span>Entrar</span><span aria-hidden="true">→</span></button>
     </form>
-    <p class="privacy-note"><strong>Use uma conta sem privilégios administrativos.</strong> Ao conectar, você permite consultar sua biblioteca, criar playlists de sessão e enviar o token Jellyfin à Alexa para o streaming.</p>
+    <p class="privacy-note"><strong>Use uma conta sem privilégios administrativos.</strong> Ao conectar, você permite consultar sua biblioteca, criar playlists de sessão e transmitir áudio à Alexa por links temporários, sem compartilhar o token da sua conta Jellyfin.</p>
   `);
 }
 
