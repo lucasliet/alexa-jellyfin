@@ -3,7 +3,7 @@ import { unique } from './sequence.js';
 const id=x=>encodeURIComponent(x);
 export class Jellyfin {
  constructor({server,userId,token,deviceId},request=jsonRequest) {Object.assign(this,{server:normalizeServer(server),userId,token,deviceId,request});}
- api(path,options={}) { const auth=`MediaBrowser Client="Alexa Jellyfin Bridge", Device="Alexa", DeviceId="${this.deviceId}", Version="0.2.0"`; return this.request(this.server,path,{...options,headers:{Authorization:auth,...(this.token?{'X-Emby-Token':this.token}:{})}}); }
+ api(path,options={}) { const auth=`MediaBrowser Client="Alexa Jellyfin Bridge", Device="Alexa", DeviceId="${encodeURIComponent(this.deviceId)}", Version="0.2.0"${this.token?`, Token="${encodeURIComponent(this.token)}"`:""}`; return this.request(this.server,path,{...options,headers:{Authorization:auth}}); }
  async login(username,password){return this.api('Users/AuthenticateByName',{method:'POST',body:{Username:username,Pw:password}});}
  async quickStart(){return this.api('QuickConnect/Initiate',{method:'POST'});}
  async quickStatus(secret){return this.api('QuickConnect/Connect',{query:{secret}});}
@@ -18,6 +18,6 @@ export class Jellyfin {
  async append(playlistId,trackId){return this.api(`Playlists/${id(playlistId)}/Items`,{method:'POST',query:{ids:trackId,userId:this.userId}});}
  async move(playlistId,entryId,newIndex){return this.api(`Playlists/${id(playlistId)}/Items/${id(entryId)}/Move/${newIndex}`,{method:'POST'});}
  async mix(trackId){const result=await this.api(`Items/${id(trackId)}/InstantMix`,{query:{userId:this.userId,limit:100}});return unique(result?.Items??[]);}
- stream(trackId){const u=new URL(`Audio/${id(trackId)}/stream.mp3`,`${this.server}/`);u.search=new URLSearchParams({static:'false',audioCodec:'mp3',audioBitRate:'192000',audioChannels:'2',api_key:this.token});return u.href;}
+ stream(trackId){const u=new URL(`Audio/${id(trackId)}/stream.mp3`,`${this.server}/`);u.search=new URLSearchParams({static:'false',audioCodec:'mp3',audioBitRate:'192000',audioChannels:'2',ApiKey:this.token});return u.href;}
  report(kind,trackId,offset=0){const path=kind==='start'?'Sessions/Playing':kind==='stop'?'Sessions/Playing/Stopped':'Sessions/Playing/Progress';return this.api(path,{method:'POST',body:{ItemId:trackId,PositionTicks:Math.max(0,Math.round(offset))*10000,CanSeek:true,PlayMethod:'Transcode'}});}
 }
