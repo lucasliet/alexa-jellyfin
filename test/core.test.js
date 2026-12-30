@@ -10,3 +10,24 @@ const codec=makeCodec(randomBytes(32)),player=createPlayer({codec});const ctx={S
 test('player returns direct URL and advances with expected token, no database',async()=>{const r=await player({context:ctx,request:{type:'IntentRequest',intent:{name:'PlayRandomIntent'}}},mock,'owner');const stream=r.directives[0].audioItem.stream;assert.match(stream.url,/^https:\/\/jellyfin.example.com/);const n=await player({context:ctx,request:{type:'AudioPlayer.PlaybackNearlyFinished',token:stream.token}},mock,'owner');assert.equal(n.directives[0].playBehavior,'ENQUEUE');assert.equal(n.directives[0].audioItem.stream.expectedPreviousToken,stream.token);assert.notEqual(n.directives[0].audioItem.stream.url,stream.url);});
 test('mix persists only in Jellyfin',async()=>{let stored;const jf={...mock,mix:async()=>tracks.slice(0,2),createSession:async(_,items)=>{stored=items;return 'playlist';},source:async c=>{assert.equal(c.sourceId,'playlist');return stored;}};const r=await player({context:ctx,request:{type:'IntentRequest',intent:{name:'InstantMixIntent',slots:{query:{value:'Track'}}}}},jf,'owner');assert.equal(codec.decode(r.directives[0].audioItem.stream.token,'owner','echo').sourceType,'session');assert.equal(stored.length,2);});
 test('add materializes session and preserves current playback',async()=>{let stored;const initial={sourceType:'library',mode:'ordered',sessionId:'sid',trackId:'0'};const token=codec.encode(initial,'owner','echo');const jf={...mock,search:async()=>tracks[3],source:async c=>c.sourceType==='session'?stored:tracks.slice(0,3),createSession:async(_,items)=>{stored=items;return 'session';}};const r=await player({context:{...ctx,AudioPlayer:{token}},request:{type:'IntentRequest',intent:{name:'AddNextIntent',slots:{query:{value:'Track 3'}}}}},jf,'owner');assert.deepEqual(stored.map(t=>t.Id),['0','3','1','2']);assert.equal(r.directives[0].playBehavior,'REPLACE_ENQUEUED');assert.match(r.directives[0].audioItem.stream.url,/\/3\//);});
+
+test('launch, help and fallback keep the voice session open and reprompt without playing audio', async()=>{
+  for(const request of [{type:'LaunchRequest'},{type:'IntentRequest',intent:{name:'AMAZON.HelpIntent'}},{type:'IntentRequest',intent:{name:'AMAZON.FallbackIntent'}}]){
+    const response=await player({context:ctx,request},mock,'owner');
+    assert.equal(response.shouldEndSession,false);
+    assert.match(response.outputSpeech.text,/O que você quer ouvir/);
+    assert.ok(response.reprompt.outputSpeech.text);
+    assert.equal(response.directives,undefined);
+  }
+});
+test('a follow-up play request starts audio and ends the dialog',async()=>{
+  const launch=await player({context:ctx,request:{type:'LaunchRequest'}},mock,'owner');
+  assert.equal(launch.shouldEndSession,false);
+  const result=await player({context:ctx,request:{type:'IntentRequest',intent:{name:'PlayRandomIntent'}}},mock,'owner');
+  assert.equal(result.shouldEndSession,true);
+  assert.equal(result.directives[0].type,'AudioPlayer.Play');
+  assert.equal(result.directives[0].playBehavior,'REPLACE_ALL');
+  const stop=await player({context:ctx,request:{type:'IntentRequest',intent:{name:'AMAZON.StopIntent'}}},mock,'owner');
+  assert.equal(stop.shouldEndSession,true);
+  assert.equal(stop.directives[0].type,'AudioPlayer.Stop');
+});
