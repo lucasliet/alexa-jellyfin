@@ -21,7 +21,7 @@ The development skill uses the public name **Jellyfin** and the invocation name 
 | Small Skill Icon | [108 × 108 PNG](../assets/skill/icon-108.png) |
 | Large Skill Icon | [512 × 512 PNG](../assets/skill/icon-512.png) |
 
-The icons have a transparent border with the recommended padding. [Vector source](../assets/skill/icon.svg).
+The original voice-integration icon uses Jellyfin’s published purple/cyan brand palette, with a distinct speech mark. The icons have a transparent border with the recommended padding. [Vector source](../assets/skill/icon.svg).
 
 ### Detailed description
 

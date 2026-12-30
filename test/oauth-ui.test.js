@@ -33,3 +33,13 @@ test('quick connect keeps code accessible and has a secure POST form', () => {
   assert.match(html, /method="post" action="\/oauth\/quick"/);
   assert.match(html, /name="csrf"/);
 });
+
+test('uses Jellyfin dark palette and solid primary button; gradient is confined to icon', () => {
+  const html = form(flow);
+  assert.match(html, /--surface: #202020/);
+  assert.match(html, /--background: #101010/);
+  assert.match(html, /\.button\.primary \{ background: #00a4dc;[^}]*color: #101010/);
+  assert.match(html, /stop-color="#AA5CC3"/);
+  assert.match(html, /stop-color="#00A4DC"/);
+  assert.doesNotMatch(html, /\.button\.primary \{[^}]*gradient\(/);
+});
