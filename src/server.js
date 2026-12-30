@@ -7,6 +7,7 @@ import {makeCodec} from './crypto.js';
 import {installOAuth,connectionFor} from './oauth.js';
 import {Jellyfin} from './jellyfin.js';
 import {createPlayer} from './player.js';
+import {privacyPage,termsPage} from './legal-ui.js';
 const required=name=>{const value=process.env[name];if(!value)throw Error(`Missing ${name}`);return value;};
 const key=Buffer.from(required('TOKEN_ENCRYPTION_KEY'),'hex');const playbackKey=Buffer.from(required('PLAYBACK_SIGNING_KEY'),'hex');if(key.length!==32||playbackKey.length!==32||key.equals(playbackKey))throw Error('Provide two separate 32-byte hex keys');
 const publicUrl=new URL(required('PUBLIC_URL'));if(publicUrl.protocol!=='https:'||publicUrl.port||publicUrl.pathname!=='/'||publicUrl.username||publicUrl.password||publicUrl.search||publicUrl.hash)throw Error('PUBLIC_URL must be HTTPS origin');
@@ -21,8 +22,8 @@ const limiter=rateLimit({windowMs:60000,limit:30,standardHeaders:true,legacyHead
 app.get('/health',wrap(async(_req,res)=>{await pool.query('SELECT 1');res.json({status:'ok'});}));
 app.get('/',(_req,res)=>res.type('text').send('Alexa Jellyfin Bridge — configure pelo aplicativo Alexa.'));
 const contact=required('PRIVACY_CONTACT');
-app.get('/privacy',(_req,res)=>res.type('text').send(`Política de privacidade preliminar — confirme antes de publicar.\nArmazenamos URL do servidor, identificadores, token Jellyfin criptografado e credenciais OAuth derivadas. Não armazenamos senhas ou áudio. O token de reprodução Jellyfin é enviado à Amazon na URL do áudio. O Jellyfin armazena o histórico e playlists de sessão. Para exclusão ou dúvidas: ${contact}. Desativar a skill revoga os vínculos locais quando o evento é recebido; revogue também o dispositivo Alexa Jellyfin no Jellyfin.`));
-app.get('/terms',(_req,res)=>res.type('text').send(`Termos preliminares — confirme antes de publicar. Integração independente, sem afiliação com Jellyfin ou Amazon. Use apenas conteúdo que você tem direito de acessar. O servidor Jellyfin deve estar publicamente acessível por HTTPS. Contato: ${contact}.`));
+app.get('/privacy',(_req,res)=>res.type('html').send(privacyPage(contact)));
+app.get('/terms',(_req,res)=>res.type('html').send(termsPage(contact)));
 app.use((err,_req,res,_next)=>{console.error('HTTP operation failed:',err.name);if(!res.headersSent)res.status(500).type('text').send('Internal error');});
 const timer=setInterval(()=>{pool.query('DELETE FROM auth_flows WHERE expires_at<now(); DELETE FROM auth_codes WHERE expires_at<now(); DELETE FROM oauth_tokens WHERE refresh_expires_at<now(); DELETE FROM connections c WHERE NOT EXISTS (SELECT 1 FROM auth_codes a WHERE a.connection_id=c.id) AND NOT EXISTS (SELECT 1 FROM oauth_tokens t WHERE t.connection_id=c.id) AND c.created_at<now()-interval \'15 minutes\'').catch(()=>console.error('Auth cleanup failed'));},3600000);timer.unref();
 const server=app.listen(Number(process.env.PORT??3000),'0.0.0.0',()=>console.log('Alexa Jellyfin bridge ready'));process.on('SIGTERM',()=>{server.close(()=>pool.end());});

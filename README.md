@@ -64,7 +64,7 @@ jq --slurpfile events docs/skill-events.json '.manifest.events = (($events[0]) +
 ask smapi update-skill-manifest -s "$SKILL_ID" -g development --manifest "$(cat skill-updated.json)"
 ```
 
-Se a Amazon exigir endpoint específico de eventos, use o HTTPS de `/alexa` com configuração de certificado confiável suportada pelo manifesto. Confirme a entrega do evento. A desativação remove o vínculo local, mas o token Jellyfin existente precisa ser revogado no próprio Jellyfin. Os eventos podem não chegar; contato de exclusão é necessário. A política de privacidade e os termos fornecidos são rascunhos, não adequados para submissão sem revisão.
+Se a Amazon exigir endpoint específico de eventos, use o HTTPS de `/alexa` com configuração de certificado confiável suportada pelo manifesto. Confirme a entrega do evento. A desativação remove o vínculo local, mas o token Jellyfin existente precisa ser revogado no próprio Jellyfin. Os eventos podem não chegar; contato de exclusão é necessário. A política de privacidade e os termos públicos estão em `src/legal-ui.js`. Antes da submissão, confirme o contato, a retenção de logs/backups e a entrega dos eventos de desvinculação no ambiente real.
 
 ## Testes reais
 
