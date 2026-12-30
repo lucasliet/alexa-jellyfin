@@ -39,7 +39,7 @@ O CI executa testes, verificação sintática e build do Docker. O lockfile não
 Veja também [apresentação, ícones e checklist de publicação](docs/skill-store.md).
 
 1. https://developer.amazon.com/alexa/console/ask → Create Skill.
-2. Nome Jellyfin, invocação “minha coleção”, locale Portuguese (BR), Custom, Provision your own, Start from scratch (labels podem variar). Copie o Skill ID.
+2. Nome Jellyfin, invocação “minha biblioteca”, locale Portuguese (BR), Custom, Provision your own, Start from scratch (labels podem variar). Copie o Skill ID.
 3. Build → Interfaces → Audio Player: habilite e salve.
 4. Interaction Model → JSON Editor: importe `models/pt-BR.json`, salve e execute Build Model. Corrija eventuais conflitos de utterances detectados pela Amazon.
 5. Build → Account Linking: habilite, obrigatório, Authorization Code Grant, PKCE S256 habilitado. Use Authorization URI `https://SEU_DOMINIO/oauth/authorize`, Access Token URI `https://SEU_DOMINIO/oauth/token`, client ID e secret próprios. Autenticação HTTP Basic. Scope opcional (não há escopos adicionais). Copie todos os Alexa Redirect URLs exatamente como exibidos; separe por vírgula em `ALEXA_REDIRECT_URIS`. Não confunda com a URL pública da skill. Se o console exigir um escopo, utilize `music` (o backend não aplica escopos distintos).
@@ -68,7 +68,7 @@ Se a Amazon exigir endpoint específico de eventos, use o HTTPS de `/alexa` com 
 
 ## Testes reais
 
-Test → Development, aplicativo Alexa na mesma conta, Skills e Jogos → Suas skills → Desenvolvimento → Jellyfin (invocação “minha coleção”). Ative e faça account linking. Informe URL pública do Jellyfin e Quick Connect; autorize o código pelo aplicativo Jellyfin e clique continuar. Alternativamente usuário/senha (não armazenamos senha). Rejeitamos administradores por segurança. Teste os comandos em Echo real:
+Test → Development, aplicativo Alexa na mesma conta, Skills e Jogos → Suas skills → Desenvolvimento → Jellyfin (invocação “minha biblioteca”). Ative e faça account linking. Informe URL pública do Jellyfin e Quick Connect; autorize o código pelo aplicativo Jellyfin e clique continuar. Alternativamente usuário/senha (não armazenamos senha). Rejeitamos administradores por segurança. Teste os comandos em Echo real:
 
 - tocar uma faixa, álbum, artista, playlist e favoritos;
 - embaralhar biblioteca e playlists, com pelo menos cinco faixas e verificar ausência de repetição;
