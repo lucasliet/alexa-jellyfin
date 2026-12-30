@@ -7,6 +7,7 @@ export class Jellyfin {
  async login(username,password){return this.api('Users/AuthenticateByName',{method:'POST',body:{Username:username,Pw:password}});}
  async quickStart(){return this.api('QuickConnect/Initiate',{method:'POST'});}
  async quickStatus(secret){return this.api('QuickConnect/Connect',{query:{secret}});}
+ async logout(){return this.api('Sessions/Logout',{method:'POST'});}
  async quickFinish(secret){return this.api('Users/AuthenticateWithQuickConnect',{method:'POST',body:{Secret:secret}});}
  async item(trackId){return this.api(`Items/${id(trackId)}`,{query:{userId:this.userId}});}
  async search(type,query){ const data=await this.api('Items',{query:{userId:this.userId,recursive:true,includeItemTypes:type,searchTerm:query,limit:15,enableImages:false}}); const items=(data?.Items??[]).filter(t=>!(type==='Playlist'&&t.Name?.startsWith('Alexa session '))); const norm=s=>s?.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase(); return items.find(t=>norm(t.Name)===norm(query))??items[0]; }

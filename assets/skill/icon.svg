@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Music and voice integration</title>
+  <defs>
+    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="100" y1="165" x2="424" y2="380">
+      <stop stop-color="#AA5CC3"/><stop offset="1" stop-color="#00A4DC"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 90
+    C280 90 309 135 342 191
+    C380 255 419 328 430 375
+    C441 423 396 435 256 435
+    C116 435 71 423 82 375
+    C93 328 132 255 170 191
+    C203 135 232 90 256 90Z
+    M256 159
+    C240 159 209 205 183 251
+    C154 302 134 346 132 374
+    C130 391 159 397 256 397
+    C353 397 382 391 380 374
+    C378 346 358 302 329 251
+    C303 205 272 159 256 159Z"
+    fill="url(#brand)" fill-rule="evenodd"/>
+  <path d="M256 248a54 54 0 1 0 54 54
+    c0-30-24-54-54-54Z M285 348l-29 21v-13"
+    fill="none" stroke="url(#brand)" stroke-width="19"
+    stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -36,6 +36,8 @@ O CI executa testes, verificação sintática e build do Docker. O lockfile não
 
 ## Amazon: criar skill
 
+Veja também [apresentação, ícones e checklist de publicação](docs/skill-store.md).
+
 1. https://developer.amazon.com/alexa/console/ask → Create Skill.
 2. Nome Minha Biblioteca, locale Portuguese (BR), Custom, Provision your own, Start from scratch (labels podem variar). Copie o Skill ID.
 3. Build → Interfaces → Audio Player: habilite e salve.
