@@ -41,7 +41,7 @@ The second and third utterances match `PlayFavoritesIntent` and `PlayRandomInten
 
 ## Privacy and compliance
 
-The bridge collects account identifiers needed to link the Alexa and Jellyfin accounts. It does not contain advertising, shopping actions or paid features and is not directed at children. The current privacy and terms endpoints are preliminary: finalize them before publication.
+The bridge collects account identifiers needed to link the Alexa and Jellyfin accounts. It does not contain advertising, shopping actions or paid features and is not directed at children. The public privacy and terms pages describe the implemented data flows and service limitations. Before submitting, the operator must confirm the published contact, actual infrastructure/logging retention and deletion procedures, including delivery of the skill-disabled event.
 
 Review the export-compliance declaration personally before accepting it. The certification team requires a separate demo Jellyfin instance, non-administrator test credentials, and music that is authorized for that use. Provide credentials only in the private certification test fields, never in source control. For initial distribution choose Brazil, then run the validation and functional tests. Do not submit before verification on a physical Echo.
 
