@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "minha biblioteca",
+      "invocationName": "minha coleção",
       "intents": [
         {
           "name": "PlaySongIntent",
