@@ -1,6 +1,8 @@
 import { random } from './crypto.js';
 import { adjacent,ordered,unique } from './sequence.js';
 const speech=text=>({outputSpeech:{type:'PlainText',text},shouldEndSession:true});
+const ask=(text,reprompt)=>({outputSpeech:{type:'PlainText',text},reprompt:{outputSpeech:{type:'PlainText',text:reprompt}},shouldEndSession:false});
+const musicPrompt='O que você quer ouvir?';
 const fail=(voice,text)=>voice?speech(text):{};
 const stop=()=>({directives:[{type:'AudioPlayer.Stop'}]});
 const intents={PlaySongIntent:['song','Audio'],PlayArtistIntent:['artist','MusicArtist'],PlayAlbumIntent:['album','MusicAlbum'],PlayPlaylistIntent:['playlist','Playlist'],ShufflePlaylistIntent:['playlist','Playlist'],ShuffleArtistIntent:['artist','MusicArtist'],ShuffleAlbumIntent:['album','MusicAlbum']};
@@ -17,7 +19,8 @@ export function createPlayer({codec}) {
  if(['AMAZON.PreviousIntent','PlaybackController.PreviousCommandIssued'].includes(intent))return advance(-1,'REPLACE_ALL');
  if(['AMAZON.ResumeIntent','PlaybackController.PlayCommandIssued','AMAZON.RepeatIntent','AMAZON.StartOverIntent'].includes(intent)){if(!old)return fail(voice,'Não há reprodução para continuar.');const t=await jf.item(old.trackId);return play(t,old,'REPLACE_ALL',['AMAZON.RepeatIntent','AMAZON.StartOverIntent'].includes(intent)?0:context?.AudioPlayer?.offsetInMilliseconds??0);}
  if(['AMAZON.LoopOnIntent','AMAZON.LoopOffIntent','AMAZON.ShuffleOnIntent','AMAZON.ShuffleOffIntent'].includes(intent))return speech('Use embaralhar a biblioteca, álbum ou playlist para iniciar uma nova sequência. Alterar repetição durante a reprodução ainda não é suportado.');
- if(intent==='LaunchRequest'||intent==='AMAZON.HelpIntent')return speech('Peça para tocar uma música, álbum, artista, playlist, favoritos ou embaralhar a biblioteca.');
+ if(intent==='LaunchRequest'||intent==='AMAZON.HelpIntent')return ask('Peça para tocar uma música, álbum, artista, playlist, favoritos ou embaralhar a biblioteca. '+musicPrompt,'Diga, por exemplo, tocar músicas aleatórias ou tocar meus favoritos.');
+ if(intent==='AMAZON.FallbackIntent')return ask('Não entendi o comando. '+musicPrompt,'Diga o nome da música ou peça para embaralhar a biblioteca.');
  if(intent==='AddSongIntent'||intent==='AddNextIntent'){
   if(!old||!query)return speech('Inicie uma reprodução e informe a música.');const added=await jf.search('Audio',query);if(!added)return speech('Não encontrei a música.');let ctx=await resolve(old);let list=ordered(await jf.source(ctx),ctx);if(list.some(t=>t.Id===added.Id))return speech('Essa faixa já faz parte da sequência.');const currentIndex=list.findIndex(t=>t.Id===old.trackId);if(currentIndex<0)return speech('A faixa atual não está mais na origem.');if(list.length>2000)return speech('A sequência é grande demais para editar nesta versão.');
   if(ctx.sourceType!=='session'){if(intent==='AddNextIntent')list.splice(currentIndex+1,0,added);else list.push(added);const playlistId=await jf.createSession(ctx.sessionId,list);ctx={...ctx,sourceType:'session',sourceId:playlistId,mode:'ordered'};}
