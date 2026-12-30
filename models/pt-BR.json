@@ -1,0 +1,219 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "minha biblioteca",
+      "intents": [
+        {
+          "name": "PlaySongIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tocar {query}",
+            "reproduzir a música {query}",
+            "toque a canção {query}",
+            "tocar a faixa {query}"
+          ]
+        },
+        {
+          "name": "PlayArtistIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tocar músicas de {query}",
+            "tocar músicas do artista {query}",
+            "ouvir músicas de {query}"
+          ]
+        },
+        {
+          "name": "PlayAlbumIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tocar o álbum {query}",
+            "reproduzir o disco {query}",
+            "ouvir o álbum {query}"
+          ]
+        },
+        {
+          "name": "PlayPlaylistIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tocar a playlist {query}",
+            "reproduzir a lista {query}",
+            "ouvir a playlist {query}"
+          ]
+        },
+        {
+          "name": "PlayFavoritesIntent",
+          "samples": [
+            "tocar meus favoritos",
+            "tocar músicas favoritas",
+            "reproduzir favoritos"
+          ]
+        },
+        {
+          "name": "PlayRandomIntent",
+          "samples": [
+            "tocar músicas aleatórias",
+            "tocar minha biblioteca",
+            "tocar qualquer música",
+            "embaralhar a biblioteca"
+          ]
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.PauseIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.ResumeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NextIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.PreviousIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StartOverIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.RepeatIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.LoopOffIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.LoopOnIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.ShuffleOffIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.ShuffleOnIntent",
+          "samples": []
+        },
+        {
+          "name": "ShufflePlaylistIntent",
+          "samples": [
+            "embaralhar a playlist {query}"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "ShuffleAlbumIntent",
+          "samples": [
+            "embaralhar o álbum {query}"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "ShuffleArtistIntent",
+          "samples": [
+            "embaralhar músicas de {query}"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "InstantMixIntent",
+          "samples": [
+            "criar um mix de {query}",
+            "tocar músicas parecidas com {query}"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "AddSongIntent",
+          "samples": [
+            "adicionar {query} ao final da reprodução"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "AddNextIntent",
+          "samples": [
+            "tocar {query} a seguir"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "ShuffleFavoritesIntent",
+          "samples": [
+            "embaralhar meus favoritos"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}
