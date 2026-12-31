@@ -66,6 +66,16 @@ ask smapi update-skill-manifest -s "$SKILL_ID" -g development --manifest "$(cat 
 
 Se a Amazon exigir endpoint específico de eventos, use o HTTPS de `/alexa` com configuração de certificado confiável suportada pelo manifesto. Confirme a entrega do evento. A desativação remove o vínculo local, mas o token Jellyfin existente precisa ser revogado no próprio Jellyfin. Os eventos podem não chegar; contato de exclusão é necessário. A política de privacidade e os termos públicos estão em `src/legal-ui.js`. Antes da submissão, confirme o contato, a retenção de logs/backups e a entrega dos eventos de desvinculação no ambiente real.
 
+## Comandos em português
+
+Diga “Alexa, abrir minha biblioteca” e aguarde a pergunta. Experimente:
+
+- “Tocar aleatório” ou “tocar uma música” para embaralhar a biblioteca.
+- “Tocar a música Matilda” para buscar apenas “Matilda”. Substitua pelo título desejado.
+- “Tocar meus favoritos” ou “tocar a playlist Clássicos” para escolher a origem.
+
+Depois de importar `models/pt-BR.json` e compilar o modelo, use o Utterance Profiler (pt-BR). Os dois primeiros pedidos devem cair em `PlayRandomIntent`. A busca por título deve cair em `PlaySongIntent` com `query=matilda`. O teste local não simula o reconhecimento da Alexa.
+
 ## Testes reais
 
 Test → Development, aplicativo Alexa na mesma conta, Skills e Jogos → Suas skills → Desenvolvimento → Lexafin. Para abrir por voz, diga “Alexa, abrir minha biblioteca”. Ative e faça account linking. Informe URL pública do Jellyfin e Quick Connect; autorize o código pelo aplicativo Jellyfin e clique continuar. Alternativamente usuário/senha (não armazenamos senha). Rejeitamos administradores por segurança. Teste os comandos em Echo real:

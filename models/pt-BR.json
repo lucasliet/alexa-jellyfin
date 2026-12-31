@@ -13,6 +13,8 @@
           ],
           "samples": [
             "tocar {query}",
+            "tocar a música {query}",
+            "toque a música {query}",
             "reproduzir a música {query}",
             "toque a canção {query}",
             "tocar a faixa {query}"
@@ -71,6 +73,11 @@
         {
           "name": "PlayRandomIntent",
           "samples": [
+            "tocar aleatório",
+            "tocar uma música",
+            "tocar uma música aleatória",
+            "toque aleatório",
+            "toque uma música",
             "tocar músicas aleatórias",
             "tocar minha biblioteca",
             "tocar qualquer música",
