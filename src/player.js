@@ -29,6 +29,14 @@ export function createPlayer({codec}) {
   const next=adjacent(await jf.source(ctx),ctx);return next?play(next,ctx,'REPLACE_ENQUEUED'):speech('Música adicionada.');
  }
  let ctx;if(intent==='PlayRandomIntent')ctx=fresh('library',undefined,'shuffle');else if(intent==='PlayFavoritesIntent'||intent==='ShuffleFavoritesIntent')ctx=fresh('favorites',undefined,intent.startsWith('Shuffle')?'shuffle':'ordered');else if(intent==='InstantMixIntent'){if(!query)return speech('Qual música devo usar para o mix?');const t=await jf.search('Audio',query);if(!t)return speech('Não encontrei a música.');const list=unique(await jf.mix(t.Id));if(!list.length)return speech('O Jellyfin não encontrou músicas relacionadas.');ctx=fresh('session',undefined);ctx.sourceId=await jf.createSession(ctx.sessionId,list);}else if(intents[intent]){if(!query)return speech('Informe o nome.');const [type,kind]=intents[intent];const t=await jf.search(kind,query);if(!t)return speech('Não encontrei na biblioteca.');ctx=fresh(type,t.Id,intent.startsWith('Shuffle')?'shuffle':'ordered');}else return fail(voice,'Não entendi o comando.');
- const first=adjacent(await jf.source(ctx),ctx);return first?play(first,ctx):speech('Não encontrei músicas.');
+ const first = adjacent(await jf.source(ctx), ctx);
+ if (first) return play(first, ctx);
+ if (ctx.sourceType === 'favorites') {
+   return ask(
+     'Não encontrei músicas favoritas nesta conta. Marque uma música com o coração no Jellyfin ou diga: tocar aleatório.',
+     'Para ouvir outras músicas, diga: tocar aleatório.'
+   );
+ }
+ return speech('Não encontrei músicas.');
  };
 }

@@ -43,6 +43,7 @@ test('the profiled intent chooses the right source without searching for a fake 
   for (const [name, query, sourceType, mode] of [
     ['PlayRandomIntent', undefined, 'library', 'shuffle'],
     ['PlayFavoritesIntent', undefined, 'favorites', 'ordered'],
+    ['ShuffleFavoritesIntent', undefined, 'favorites', 'shuffle'],
     ['PlaySongIntent', 'matilda', 'song', 'ordered'],
     ['PlayPlaylistIntent', 'clássicos', 'playlist', 'ordered'],
   ]) {
@@ -61,5 +62,38 @@ test('the profiled intent chooses the right source without searching for a fake 
     const response = await play({type: 'IntentRequest', intent}, jf);
     assert.deepEqual(searches, query ? [[sourceType === 'song' ? 'Audio' : 'Playlist', query]] : []);
     assert.equal(response.directives[0].type, 'AudioPlayer.Play');
+  }
+});
+
+test('empty favorites offer an explicit next step without starting playback', async () => {
+  for (const name of ['PlayFavoritesIntent', 'ShuffleFavoritesIntent']) {
+    const calls = [];
+    const response = await play({type: 'IntentRequest', intent: {name}}, {
+      async source({sourceType}) { calls.push(sourceType); return []; }
+    });
+    assert.deepEqual(calls, ['favorites']);
+    assert.match(response.outputSpeech.text, /músicas favoritas nesta conta/);
+    assert.match(response.outputSpeech.text, /coração no Jellyfin/);
+    assert.match(response.outputSpeech.text, /tocar aleatório/);
+    assert.match(response.reprompt.outputSpeech.text, /tocar aleatório/);
+    assert.equal(response.shouldEndSession, false);
+    assert.equal(response.directives, undefined);
+  }
+});
+
+test('an empty library is not an empty favorites list', async () => {
+  const response = await play({type: 'IntentRequest', intent: {name: 'PlayRandomIntent'}}, {
+    source: async () => []
+  });
+  assert.equal(response.outputSpeech.text, 'Não encontrei músicas.');
+  assert.equal(response.shouldEndSession, true);
+});
+
+test('favorites request failures propagate to the existing error handler', async () => {
+  for (const message of ['Jellyfin timeout', 'Jellyfin HTTP 503']) {
+    const error = new Error(message);
+    await assert.rejects(play({type: 'IntentRequest', intent: {name: 'PlayFavoritesIntent'}}, {
+      async source() { throw error; }
+    }), err => err === error);
   }
 });
