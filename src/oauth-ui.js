@@ -107,12 +107,12 @@ const brand = `<div class="brand"><span class="brand-icon" aria-hidden="true">
     c0-30-24-54-54-54Z M285 348l-29 21v-13"
     fill="none" stroke="url(#brand)" stroke-width="19"
     stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><div><div class="brand-name">Jellyfin</div><div class="brand-caption">Integração com Alexa</div></div></div>`;
+</svg></span><div><div class="brand-name">Lexafin</div><div class="brand-caption">Integração com Alexa</div></div></div>`;
 
 function page(title, content) {
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · Jellyfin</title><style>${style}</style></head>
+<title>${escape(title)} · Lexafin</title><style>${style}</style></head>
 <body><main>${brand}<section class="card">${content}</section>
 <footer><a href="/privacy">Privacidade</a> &nbsp;·&nbsp; <a href="/terms">Termos</a><br>Integração independente, não oficial.</footer></main></body></html>`;
 }
